@@ -1,145 +1,71 @@
 # SAGE — SAP Accelerated Generation Engine
 
-> **"From requirement to production-ready SAP application in one conversation."**
+> *"From Requirement to Production-Ready SAP Application in One Conversation"*
 
-[![IBM BOB Challenge](https://img.shields.io/badge/IBM%20BOB-Challenge%20Submission-0f62fe?style=flat-square)](https://github.com)
+[![IBM BOB Challenge](https://img.shields.io/badge/IBM%20BOB-Challenge%20Submission-0f62fe?style=flat-square)](https://github.com/SudheerKTalluri/SAGE)
 [![SAP S/4HANA](https://img.shields.io/badge/SAP%20S%2F4HANA-2023%20%7C%202025-0070d2?style=flat-square)](https://www.sap.com)
-[![Platform](https://img.shields.io/badge/Platform-IBM%20BOB-7c5cd8?style=flat-square)](https://github.com)
+[![Platform](https://img.shields.io/badge/Platform-IBM%20BOB-7c5cd8?style=flat-square)](https://github.com/SudheerKTalluri/SAGE)
 [![License](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](LICENSE)
 
 ---
 
-## Overview
+## What Is SAGE?
 
-**SAGE (SAP Accelerated Generation Engine)** is an IBM BOB-powered SAP delivery productivity
-platform that accelerates SAP S/4HANA 2023/2025 consulting activities.
+**SAGE (SAP Accelerated Generation Engine)** is an IBM BOB-powered SAP delivery productivity assistant built for the IBM BOB Challenge.
 
-By combining a custom SAP Expert mode, three specialized AI skills, and a project-aware memory
-system, SAGE enables SAP consulting teams to move from a plain-English business requirement to a
-complete, production-ready SAP application — including all 12 RAP artifacts, Fiori application
-setup, automated code review, and full technical documentation — in a single guided conversation.
+SAP consulting teams spend a significant proportion of every project creating the same twelve artifacts per business object, in the same dependency order, for every implementation. This work requires precision but not judgment — and it consumes experienced consultant time that could go to solving actual business problems.
 
-### Estimated Impact
+SAGE addresses this by encoding SAP expert knowledge and project-specific context into IBM BOB as governed, reproducible workflows. A consultant describes a requirement in plain English. SAGE asks eight clarifying questions. Then generates twelve production-ready SAP artifacts in activation-dependency order, with unit tests, authorization design, and a complete technical specification.
 
-| Metric | Value |
-|--------|-------|
-| RAP artifact generation time reduction | ~80–90% |
-| Technical documentation effort reduction | ~97% |
-| Automated code review vs. manual review | ~88% faster |
-| Developer-hours saved per 6-month project | ~420 hours |
-| Projected consulting ROI per project | ~$84,000 |
-
-> **Disclaimer:** Estimates are based on SAP consulting benchmarks and apply to artifact
-> generation and documentation steps only. Developers retain responsibility for review,
-> activation, integration testing, and user acceptance sign-off.
+SAGE does not replace SAP expertise. It eliminates the procedural overhead that prevents experts from using theirs.
 
 ---
 
-## Problem Statement
+## Estimated Impact
 
-On a typical six-month SAP S/4HANA implementation with 10 business objects, experienced
-consultants spend **over 480 developer-hours** on repetitive procedural work:
+All figures are estimates based on expected workflow acceleration. Actual results vary.
 
-- Creating DDIC tables, CDS views, BDEFs, BIL classes — 12 artifacts per business object
-- Writing technical specifications from memory after development is complete
-- Conducting manual code reviews that vary by reviewer and produce inconsistent results
-- Onboarding new developers to project naming conventions and coding standards
-- Designing authorization objects as an afterthought after UAT
-
-This work is not intellectually complex — it is procedurally precise and time-consuming.
-Generic AI assistants do not solve this: they reset every session, ignore project namespaces,
-and give two developers two different answers.
-
-**SAGE eliminates this bottleneck.**
+| Activity | Manual Estimate | With SAGE | Est. Reduction |
+|----------|----------------|-----------|---------------|
+| RAP business object (12 artifacts) | 4-6 hours | 1-1.5 hours | ~70-75% |
+| Technical specification | 2-4 hours | 0.25-0.5 hours | ~85-90% |
+| ABAP code review | 1.5-2.5 hours | 0.25-0.5 hours | ~75-80% |
+| Fiori configuration | 1.5-2 hours | Included in BO | Separate step eliminated |
+| Developer onboarding | 4-8 hours senior time | Self-serve | Significant reduction |
 
 ---
 
-## Solution Architecture
+## What Was Built
 
-```
-User Requirement (plain English)
-        |
-        v
-IBM BOB · SAP Expert Mode
-(S/4HANA 2023/2025 Architect Persona · 11-section structured responses)
-        |
-        v
-SAP Specialized Skills
-(sap-rap-fiori · sap-code-review · sap-tech-spec)
-        |
-        v
-Project Memory (project.config.md)
-(Namespace · Naming · Standards · Transport · Knowledge Log)
-        |
-        v
-SAP Application Artifacts
-(DDIC · CDS · BDEF · BIL · Metadata · Service · Auth · Tests · Spec)
-```
+### IBM BOB Custom Mode — SAP Expert
 
----
+A custom IBM BOB mode (`sap-expert`) that configures a persistent S/4HANA 2023/2025 Technical Architect persona. Every response uses an 11-section structured format. Every answer reflects modern SAP stack standards including RAP, CDS, Fiori Elements, OData V4, authorization design, and performance analysis.
 
-## IBM BOB Capabilities Used
+**File:** `bob-config/custom_modes.yaml`
 
-### 1. SAP Expert Custom Mode (`sap-expert`)
+### Skill 1 — sap-rap-fiori
 
-A custom IBM BOB mode that establishes a persistent **S/4HANA 2023/2025 Technical Architect**
-persona for every interaction.
+A 12-step procedural skill for generating a complete RAP business object and Fiori Elements application. Steps are ordered by SAP activation dependency, ensuring artifacts can be activated in sequence. Generates: DDIC table, CDS interface view, CDS projection view, behavior definition, behavior implementation class, metadata extension, service definition, service binding, authorization object, DCL source, ABAP unit tests, and HTML technical specification.
 
-- **File:** `bob-config/custom_modes.yaml`
-- **Scope:** Global — applies across all workspaces
-- **Response format:** 11 structured sections covering Requirement Understanding, Architecture,
-  Technical Design, ABAP Development, Fiori/UI5, Performance, Security, Testing, Documentation,
-  Code Review, and Complete Output
+**File:** `bob-config/skills/sap-rap-fiori/SKILL.md`
 
-### 2. SAP RAP/Fiori Skill (`sap-rap-fiori`)
+### Skill 2 — sap-code-review
 
-A 12-step procedural skill that generates a complete RAP business object in strict
-activation-dependency order.
+A 40+ rule ABAP quality assessment skill producing a numeric score, severity-classified findings (CRITICAL / MAJOR / MINOR), a transport verdict (APPROVED / BLOCKED), and a complete refactored version of the reviewed code. Rules include RAP-specific patterns: authority-check result validation, prohibition of COMMIT WORK in RAP handlers, dynamic SQL input validation, and direct database write detection.
 
-- **File:** `bob-config/skills/sap-rap-fiori/SKILL.md`
-- **Steps:** Requirements → DDIC → CDS Interface → CDS Projection → BDEF → BIL →
-  Metadata Extension → Service Definition → Service Binding → Auth + DCL →
-  ABAP Unit Tests → Technical Specification
-- **Output:** 12 production-ready, activation-ready SAP artifacts
+**File:** `bob-config/skills/sap-code-review/SKILL.md`
 
-### 3. SAP Code Review Skill (`sap-code-review`)
+### Skill 3 — sap-tech-spec
 
-A 40+ rule ABAP quality assessment skill producing scored verdicts and refactored code.
+Generates a 12-section HTML technical specification from artifacts produced in the same session. Sections include data model, CDS hierarchy, operations and business rules, authorization concept, transport strategy, and activation sequence. Derived from session artifacts, not written from memory.
 
-- **File:** `bob-config/skills/sap-code-review/SKILL.md`
-- **Scoring:** 100 - (Critical×15) - (Major×5) - (Minor×1)
-- **Verdicts:** APPROVED | APPROVED WITH MINOR ISSUES | REQUIRES REWORK | BLOCKED
-- **Output:** Score, classified findings, complete refactored version
+**File:** `bob-config/skills/sap-tech-spec/SKILL.md`
 
-### 4. SAP Technical Specification Skill (`sap-tech-spec`)
+### Project Memory — project.config.md
 
-Generates a complete 12-section HTML technical specification from session artifacts.
-Always synchronized with the implementation — never written from memory.
+A workspace file that makes every SAGE session project-aware. Stores Z-namespace, naming patterns, SAP module, draft handling preference, authorization strategy, transport strategy, value help entity references, and a project knowledge log.
 
-- **File:** `bob-config/skills/sap-tech-spec/SKILL.md`
-
-### 5. Project Memory (`project.config.md`)
-
-A workspace file that makes every SAGE session project-aware.
-
-- **File:** `project-memory/project.config.md`
-- **Stores:** Z-namespace, naming conventions, value help entities, admin field definitions,
-  Clean ABAP rules, authorization strategy, transport strategy, project knowledge log
-
----
-
-## SAP Capabilities Covered
-
-| Domain | Coverage |
-|--------|----------|
-| ABAP | Clean ABAP, inline declarations, constructor expressions, exception classes |
-| RAP | Managed RAP, BDEF operations/validations/determinations/actions, draft handling |
-| CDS | Interface views, projection views, access control, semantic annotations |
-| OData | OData V4 service definition and binding, UI service type |
-| Fiori | List Report, Object Page, metadata extensions, @UI annotations |
-| Authorization | Auth objects, DCL with pfcg_auth, FOR INSTANCE AUTHORIZATION |
-| Testing | ABAP Unit Test classes, CDS test doubles, OSQL test doubles |
-| Documentation | 12-section technical specification, transport checklist |
+**File:** `bob-config/project.config.md` (template) or `project-memory/project.config.md`
 
 ---
 
@@ -148,37 +74,39 @@ A workspace file that makes every SAGE session project-aware.
 ```
 SAGE-SAP-Accelerated-Generation-Engine/
 |
-+-- README.md                          # This file
-+-- .gitignore                         # Exclusion rules
++-- README.md                              This file
++-- LICENSE                                MIT License
 |
-+-- bob-config/                        # IBM BOB configuration artifacts
-|   +-- custom_modes.yaml              # SAP Expert custom mode definition
++-- bob-config/                            IBM BOB configuration
+|   +-- custom_modes.yaml                  SAP Expert mode definition
 |   +-- skills/
-|       +-- sap-rap-fiori/
-|       |   +-- SKILL.md               # 12-step RAP+Fiori generation skill
-|       +-- sap-code-review/
-|       |   +-- SKILL.md               # 40+ rule ABAP review skill
-|       +-- sap-tech-spec/
-|           +-- SKILL.md               # HTML tech spec generator skill
+|       +-- sap-rap-fiori/SKILL.md         12-step generation skill
+|       +-- sap-code-review/SKILL.md       40+ rule review skill
+|       +-- sap-tech-spec/SKILL.md         HTML spec generator skill
 |
 +-- project-memory/
-|   +-- project.config.md              # Project-aware configuration template
+|   +-- project.config.md                  Project memory template
 |
 +-- docs/
-|   +-- solution-statement.md          # Challenge portal submission (Part 1)
-|   +-- technical-statement.md         # Challenge portal submission (Part 2)
-|   +-- technical-specification.md     # Full SAGE technical specification
-|   +-- user-guide.md                  # Operating manual for users
-|   +-- impact-assessment.md           # Productivity impact analysis
+|   +-- solution-statement.md              Challenge submission Part 1
+|   +-- technical-statement.md             Challenge submission Part 2
+|   +-- impact-assessment.md               Before/after table with reasoning
+|   +-- architecture.md                    Component diagram and design decisions
+|   +-- pitch-content.md                   3-page pitch script
+|   +-- session-report.md                  IBM BOB session summary
+|   +-- security-assessment.md             AppSec alignment and recommendations
+|   +-- judge-review.md                    Self-assessment with scoring
+|   +-- technical-specification.md         Full SAGE technical specification
+|   +-- user-guide.md                      12-chapter operating manual
 |
 +-- demo/
-|   +-- README.md                      # Demo instructions
-|   +-- demo-input.md                  # Requirement text to paste live
-|   +-- demo-script.md                 # Minute-by-minute 5-min demo script
-|   +-- demo-answers.md                # Pre-prepared answers to 8 questions
-|   +-- judge-qa.md                    # 12 Q&As across 6 judge categories
-|   +-- flawed-code-sample.abap        # 15-violation ABAP for code review demo
-|   +-- expected-output/               # Complete pre-generated demo artifacts
+|   +-- README.md                          Demo instructions
+|   +-- demo-input.md                      Requirement to paste live
+|   +-- demo-script.md                     Minute-by-minute 5-min demo
+|   +-- demo-answers.md                    Pre-prepared 8 clarifying answers
+|   +-- judge-qa.md                        Q&A for panel judges
+|   +-- flawed-code-sample.abap            15-violation ABAP for review demo
+|   +-- expected-output/                   Pre-generated demo artifacts
 |       +-- po-approval-ddic-table.ddl
 |       +-- po-approval-interface-cds.ddls
 |       +-- po-approval-projection-cds.ddls
@@ -189,32 +117,30 @@ SAGE-SAP-Accelerated-Generation-Engine/
 |       +-- i18n.properties
 |
 +-- presentation/
-|   +-- SAGE-Presentation.pptx         # 13-slide challenge presentation
-|   +-- SAGE-Presentation-Outline.md   # Slide-by-slide content outline
+|   +-- SAGE-Presentation.pptx             13-slide challenge presentation
+|   +-- SAGE-Presentation-Outline.md       Slide content and speaker notes
 |
-+-- scripts/                           # Office COM automation scripts
-|   +-- Create-SAGE-Presentation.ps1   # PowerPoint generator
-|   +-- Create-SAGE-TechSpec.ps1       # Word TechSpec generator
-|   +-- Create-SAGE-UserGuide.ps1      # Word UserGuide generator
++-- scripts/
+|   +-- Create-SAGE-Presentation.ps1       Regenerates PPTX via Office COM
+|   +-- Create-SAGE-TechSpec.ps1           Regenerates TechSpec.docx
+|   +-- Create-SAGE-UserGuide.ps1          Regenerates UserGuide.docx
 |
 +-- screenshots/
-    +-- demo-images/                   # Place demo screenshots here
+    +-- demo-images/                        Add demo screenshots here
 ```
 
 ---
 
-## Setup Instructions
+## Setup — Installing SAGE on IBM BOB
 
 ### Prerequisites
-
 - IBM BOB installed and running
 - SAP ABAP Development Tools (ADT) — for activating generated artifacts
 - SAP S/4HANA 2023 or 2025 system — for activation and testing
-- PowerShell 5.1+ and Microsoft Office — to regenerate .pptx/.docx deliverables
 
-### Step 1 — Install the SAP Expert Custom Mode
+### Step 1 — Install the SAP Expert Mode
 
-Copy `bob-config/custom_modes.yaml` content into your IBM BOB settings:
+Copy the content of `bob-config/custom_modes.yaml` into your IBM BOB settings file:
 
 ```
 ~/.bob/settings/custom_modes.yaml
@@ -222,9 +148,9 @@ Copy `bob-config/custom_modes.yaml` content into your IBM BOB settings:
 
 If the file already exists, merge the `sap-expert` entry under the `customModes:` key.
 
-### Step 2 — Install the Three Skills
+### Step 2 — Install the Skills
 
-Copy each skill directory to your IBM BOB skills folder:
+Copy each skill folder to your IBM BOB skills directory:
 
 ```
 bob-config/skills/sap-rap-fiori/    -->  ~/.bob/skills/sap-rap-fiori/
@@ -232,35 +158,34 @@ bob-config/skills/sap-code-review/  -->  ~/.bob/skills/sap-code-review/
 bob-config/skills/sap-tech-spec/    -->  ~/.bob/skills/sap-tech-spec/
 ```
 
-Skills hot-reload — no IBM BOB restart required.
+Skills hot-reload. No IBM BOB restart required.
 
 ### Step 3 — Configure Project Memory
 
 Copy `project-memory/project.config.md` to your IBM BOB workspace root and update:
 
-```yaml
-Z_NAMESPACE: ZPUR          # Change to your project namespace
-PRIMARY_MODULE: MM         # Change to your SAP module (FI/MM/SD/HR/PM)
-DEFAULT_DRAFT: YES         # YES for draft handling, NO for standard BDEF
-AUTH_STRATEGY: INSTANCE    # INSTANCE or GLOBAL
+```
+Z_NAMESPACE: ZPUR          # Your project namespace
+PRIMARY_MODULE: MM         # SAP module (FI / MM / SD / HR / PM)
+DEFAULT_DRAFT: YES         # Draft handling default
+AUTH_STRATEGY: INSTANCE    # Authorization strategy
 ```
 
 ### Step 4 — Activate SAP Expert Mode
 
-In IBM BOB, open the mode picker and select **SAP Expert**.
+Open IBM BOB, click the mode picker, and select **SAP Expert**.
 
-### Step 5 — Verify Installation
+### Step 5 — Verify
 
 Type: `What is SAP RAP?`
 
-You should receive an 11-section structured response beginning with
-"1. Requirement Understanding".
+You should receive an 11-section structured response beginning with `1. Requirement Understanding`.
 
 ---
 
-## Usage Examples
+## Usage
 
-### Generate a Complete RAP Business Object
+### Generate a RAP Business Object
 
 ```
 I need to build a Purchase Order Approval RAP BO for MM module.
@@ -268,17 +193,16 @@ Namespace ZPUR. Two-level approval. Draft handling yes.
 Fiori: List Report and Object Page.
 ```
 
-SAGE activates `sap-rap-fiori`, asks 8 clarifying questions, and generates 12 artifacts.
+SAGE activates `sap-rap-fiori`, asks 8 clarifying questions, generates 12 artifacts.
 
-### Review ABAP Code Quality
+### Review ABAP Code
 
 ```
-[paste your ABAP class]
+[paste ABAP class here]
 Review this code.
 ```
 
-SAGE activates `sap-code-review`, applies 40+ rules, and returns a scored verdict
-with classified findings and a complete refactored version.
+SAGE activates `sap-code-review`, applies 40+ rules, returns score, verdict, and refactored version.
 
 ### Generate Technical Specification
 
@@ -286,42 +210,42 @@ with classified findings and a complete refactored version.
 Create the technical specification for the BO we just built.
 ```
 
-SAGE activates `sap-tech-spec` and generates a 12-section HTML specification
-from the current session artifacts.
+SAGE activates `sap-tech-spec`, generates 12-section specification from session artifacts.
 
 ---
 
 ## Demo Instructions
 
-See `demo/demo-script.md` for the complete 5-minute live demo script.
+See `demo/demo-script.md` for the complete 5-minute demo script.
 
-**Quick summary:**
-1. Open IBM BOB, select SAP Expert mode
-2. Paste content from `demo/demo-input.md`
-3. Answer questions using `demo/demo-answers.md`
+**Quick path:**
+1. Open IBM BOB in SAP Expert mode
+2. Paste `demo/demo-input.md` content as your requirement
+3. Answer using `demo/demo-answers.md`
 4. Compare output with `demo/expected-output/`
-5. Demonstrate code review using `demo/flawed-code-sample.abap`
-6. Use `demo/judge-qa.md` for Q&A
+5. Show code review using `demo/flawed-code-sample.abap`
+6. Use `demo/judge-qa.md` for panel Q&A
 
 ---
 
-## Future Roadmap
+## Roadmap
 
-| Phase | Capability | Status |
-|-------|-----------|--------|
-| Phase 1 — MVP | sap-expert mode, sap-rap-fiori, sap-code-review, sap-tech-spec | **Complete** |
+| Phase | Content | Status |
+|-------|---------|--------|
+| Phase 1 — MVP | SAP Expert mode, 3 skills, project memory, PO Approval demo | Complete |
 | Phase 2 | sap-test-generator, sap-transport, sap-odata-debug, sap-performance-review | Planned |
-| Phase 3 | SAP Incident Assistant, SAP Note Assistant, BTP Integration Advisor | Future |
+| Phase 3 | SAP Incident Assistant, BTP Integration Advisor, Project Knowledge Base | Future |
 
-Skills are markdown files — SAP platform updates are reflected by editing one file.
-No retraining. No redeployment. No vendor dependency.
+Skills are markdown files. When SAP releases new standards, update one file. No redeployment.
 
 ---
 
-## Contributing
+## IBM BOB Challenge
 
-This repository is part of the IBM BOB Challenge submission.
-Contributions, extensions, and additional SAP skill modules are welcome via pull requests.
+- **Challenge:** IBM BOB Innovation Challenge
+- **Category:** SAP Consulting Productivity
+- **Repository:** https://github.com/SudheerKTalluri/SAGE
+- **Tag:** v1.0.0
 
 ---
 
@@ -331,12 +255,4 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-## Acknowledgements
-
-Built on **IBM BOB** — the enterprise AI assistant platform.
-Developed for the **IBM BOB Innovation Challenge**.
-SAP S/4HANA 2023/2025 development standards from SAP Learning Journey and SAP Help documentation.
-
----
-
-*SAGE does not replace SAP consultants. It gives them back the time to do the work only they can do.*
+*SAGE does not replace SAP consultants. It gives them back the time to do the work that only they can do.*
