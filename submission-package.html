@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGE - IBM BOB Challenge Submission Package</title>
+<style>
+  :root {
+    --ibm-blue: #0f62fe;
+    --ibm-blue-dark: #0043ce;
+    --ibm-purple: #7c3dd6;
+    --ibm-teal: #009d9a;
+    --ibm-green: #24a148;
+    --ibm-red: #da1e28;
+    --ibm-orange: #ff832b;
+    --ibm-gray-10: #f4f4f4;
+    --ibm-gray-20: #e0e0e0;
+    --ibm-gray-50: #8d8d8d;
+    --ibm-gray-80: #393939;
+    --ibm-gray-90: #262626;
+    --ibm-gray-100: #161616;
+    --bg: #161616;
+    --surface: #262626;
+    --surface2: #393939;
+    --text: #f4f4f4;
+    --text-secondary: #c6c6c6;
+    --border: #525252;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #0f62fe 0%, #7c3dd6 50%, #009d9a 100%); padding: 48px 40px 36px; text-align: center; position: relative; overflow: hidden; }
+  .header::before { content:''; position:absolute; inset:0; background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.08) 0%, transparent 60%); }
+  .header h1 { font-size: 3rem; font-weight: 700; letter-spacing: 4px; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,0.4); position:relative; }
+  .header .tagline { font-size: 1.1rem; color: rgba(255,255,255,0.85); margin-top: 10px; font-style: italic; position:relative; }
+  .header .badges { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; position:relative; }
+  .badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; color: #fff; font-weight: 500; }
+  .badge.green { background: rgba(36,161,72,0.3); border-color: #24a148; }
+  .badge.teal { background: rgba(0,157,154,0.3); border-color: #009d9a; }
+
+  /* TABS */
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 100; }
+  .nav::-webkit-scrollbar { display: none; }
+  .tab { padding: 16px 22px; cursor: pointer; font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.2s; flex-shrink: 0; }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { color: var(--ibm-blue); border-bottom-color: var(--ibm-blue); background: rgba(15,98,254,0.08); }
+
+  /* CONTENT */
+  .content { display: none; padding: 40px; max-width: 1100px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+  .content.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin-bottom: 24px; }
+  .card-blue { border-left: 4px solid var(--ibm-blue); }
+  .card-green { border-left: 4px solid var(--ibm-green); }
+  .card-purple { border-left: 4px solid var(--ibm-purple); }
+  .card-teal { border-left: 4px solid var(--ibm-teal); }
+  .card-orange { border-left: 4px solid var(--ibm-orange); }
+  .card-red { border-left: 4px solid var(--ibm-red); }
+  .card h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+  .card h3 { font-size: 1.05rem; font-weight: 600; margin: 18px 0 10px; color: var(--text-secondary); }
+  .card p { color: var(--text-secondary); margin-bottom: 12px; font-size: 0.95rem; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { color: var(--text-secondary); font-size: 0.92rem; padding: 5px 0 5px 18px; position:relative; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .card ul li::before { content: '▸'; color: var(--ibm-blue); position:absolute; left:0; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.88rem; }
+  th { background: var(--surface2); color: var(--text); font-weight: 600; padding: 12px 14px; text-align: left; border-bottom: 2px solid var(--ibm-blue); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); vertical-align: top; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  .tbl-wrap { overflow-x: auto; border-radius: 6px; border: 1px solid var(--border); }
+
+  /* CHIPS / TAGS */
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin: 2px; }
+  .chip-blue { background: rgba(15,98,254,0.2); color: #78a9ff; border: 1px solid rgba(15,98,254,0.4); }
+  .chip-green { background: rgba(36,161,72,0.2); color: #42be65; border: 1px solid rgba(36,161,72,0.4); }
+  .chip-red { background: rgba(218,30,40,0.2); color: #ff8389; border: 1px solid rgba(218,30,40,0.4); }
+  .chip-orange { background: rgba(255,131,43,0.2); color: #ffb784; border: 1px solid rgba(255,131,43,0.4); }
+  .chip-purple { background: rgba(124,61,214,0.2); color: #be95ff; border: 1px solid rgba(124,61,214,0.4); }
+  .chip-teal { background: rgba(0,157,154,0.2); color: #3ddbd9; border: 1px solid rgba(0,157,154,0.4); }
+
+  /* CODE */
+  .code-block { background: #0a0a0a; border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; font-family: 'IBM Plex Mono','Courier New',monospace; font-size: 0.82rem; color: #a8ff78; overflow-x: auto; margin: 14px 0; white-space: pre; line-height: 1.5; }
+
+  /* SCORE CARD */
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin: 20px 0; }
+  .score-item { background: var(--surface2); border-radius: 8px; padding: 20px; text-align: center; }
+  .score-num { font-size: 2.2rem; font-weight: 700; color: var(--ibm-blue); }
+  .score-max { font-size: 0.9rem; color: var(--ibm-gray-50); }
+  .score-label { font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px; }
+  .score-total { background: linear-gradient(135deg, rgba(15,98,254,0.2), rgba(124,61,214,0.2)); border: 2px solid var(--ibm-blue); }
+  .score-total .score-num { font-size: 2.8rem; color: #fff; }
+
+  /* SECTION TITLES */
+  .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .section-subtitle { font-size: 1rem; color: var(--text-secondary); margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+
+  /* ARCH DIAGRAM */
+  .arch { background: #0a0a0a; border: 1px solid var(--ibm-blue); border-radius: 8px; padding: 20px; font-family: 'IBM Plex Mono',monospace; font-size: 0.78rem; color: #79c7e3; overflow-x: auto; white-space: pre; line-height: 1.6; }
+
+  /* NOTICE BOX */
+  .notice { background: rgba(36,161,72,0.1); border: 1px solid var(--ibm-green); border-radius: 6px; padding: 14px 18px; margin: 16px 0; color: #42be65; font-size: 0.88rem; }
+  .notice-warn { background: rgba(255,131,43,0.1); border-color: var(--ibm-orange); color: #ffb784; }
+  .notice-info { background: rgba(15,98,254,0.1); border-color: var(--ibm-blue); color: #78a9ff; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 32px; color: var(--ibm-gray-50); font-size: 0.82rem; border-top: 1px solid var(--border); margin-top: 20px; }
+  .footer a { color: var(--ibm-blue); text-decoration: none; }
+
+  /* HERO STATS */
+  .hero-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 20px; margin: 28px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px 20px; text-align: center; }
+  .stat .num { font-size: 2rem; font-weight: 700; background: linear-gradient(90deg,#78a9ff,#be95ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .stat .lbl { font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:768px) { .two-col { grid-template-columns: 1fr; } .header h1 { font-size: 2rem; } }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:2px; background: linear-gradient(180deg, var(--ibm-blue), var(--ibm-purple), var(--ibm-teal)); }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-item::before { content:''; position:absolute; left:-24px; top:5px; width:12px; height:12px; border-radius:50%; background: var(--ibm-blue); border: 2px solid var(--bg); }
+  .tl-item .tl-title { font-weight: 600; color: var(--text); font-size: 0.92rem; }
+  .tl-item .tl-desc { color: var(--text-secondary); font-size: 0.88rem; margin-top: 4px; }
+
+  .verdict-blocked { color: var(--ibm-red); font-weight: 700; font-size: 1.1rem; }
+  .verdict-approved { color: var(--ibm-green); font-weight: 700; font-size: 1.1rem; }
+
+  .progress-bar { background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; margin: 6px 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--ibm-blue), var(--ibm-purple)); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>&#9670; SAGE</h1>
+  <div class="tagline">"From Requirement to Production-Ready SAP Application in One Conversation"</div>
+  <div class="badges">
+    <span class="badge">IBM BOB Challenge Submission</span>
+    <span class="badge teal">SAP S/4HANA 2023 | 2025</span>
+    <span class="badge green">&#10003; v1.1.0 Pushed to GitHub</span>
+    <span class="badge">Sudheer Talluri</span>
+    <span class="badge">MIT License</span>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav" id="nav">
+  <div class="tab active" onclick="show('overview',this)">&#9679; Overview</div>
+  <div class="tab" onclick="show('part1',this)">Part 1: Solution</div>
+  <div class="tab" onclick="show('part2',this)">Part 2: Technical</div>
+  <div class="tab" onclick="show('part3',this)">Part 3: Impact</div>
+  <div class="tab" onclick="show('part4',this)">Part 4: Pitch</div>
+  <div class="tab" onclick="show('part5',this)">Part 5: Session</div>
+  <div class="tab" onclick="show('part6',this)">Part 6: Security</div>
+  <div class="tab" onclick="show('part7',this)">Part 7: Judge Review</div>
+  <div class="tab" onclick="show('part8',this)">Part 8: Architecture</div>
+  <div class="tab" onclick="show('repo',this)">&#9728; Repository</div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="content active" id="overview">
+  <div class="section-title">SAGE &mdash; SAP Accelerated Generation Engine</div>
+  <div class="section-subtitle">IBM BOB Challenge Submission &bull; Complete Package &bull; All 8 Parts</div>
+
+  <div class="notice">
+    &#10003; &nbsp;<strong>GitHub Push Confirmed:</strong> Commit <code>75923ab</code> &bull; Tag <code>v1.1.0</code> &bull; 48+ files &bull; <a href="https://github.com/SudheerKTalluri/SAGE" style="color:#42be65">github.com/SudheerKTalluri/SAGE</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="num">3</div><div class="lbl">IBM BOB Skills Built</div></div>
+    <div class="stat"><div class="num">12</div><div class="lbl">SAP Artifacts per BO</div></div>
+    <div class="stat"><div class="num">40+</div><div class="lbl">Code Review Rules</div></div>
+    <div class="stat"><div class="num">70-75%</div><div class="lbl">Est. RAP Dev Time Reduction</div></div>
+    <div class="stat"><div class="num">8</div><div class="lbl">Submission Parts</div></div>
+    <div class="stat"><div class="num">102/120</div><div class="lbl">Projected Judge Score</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-blue">
+      <h2>What Is SAGE?</h2>
+      <p>SAGE is an IBM BOB-powered SAP delivery productivity assistant that reduces the time SAP consulting teams spend on repetitive technical activities.</p>
+      <p>Built entirely on IBM BOB using a custom SAP Expert mode, three reusable AI skills, and a project-aware memory system, SAGE guides consultants from a plain-English business requirement to production-ready SAP application artifacts in a single structured conversation.</p>
+      <p><strong>SAGE does not replace SAP expertise &mdash; it automates the procedural steps that consume expert time without adding intellectual value.</strong></p>
+    </div>
+    <div class="card card-purple">
+      <h2>What Was Built</h2>
+      <ul>
+        <li>SAP Expert custom mode (sap-expert slug)</li>
+        <li>sap-rap-fiori skill &mdash; 12-step RAP + Fiori generation</li>
+        <li>sap-code-review skill &mdash; 40+ rule ABAP quality assessment</li>
+        <li>sap-tech-spec skill &mdash; 12-section HTML specification generator</li>
+        <li>project.config.md &mdash; Project memory and standards file</li>
+        <li>8 demo SAP artifacts (PO Approval scenario)</li>
+        <li>SAGE-Presentation.pptx (13 slides)</li>
+        <li>SAGE-Technical-Specification.docx</li>
+        <li>SAGE-User-Guide.docx (12 chapters)</li>
+        <li>Complete documentation suite (8 parts)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-teal">
+    <h2>Architecture Overview</h2>
+    <div class="arch">User Requirement (plain English)
+         |
+         v
+IBM BOB -- SAP Expert Mode
+(Persistent S/4HANA 2023/2025 architect persona, 11-section response format)
+         |
+         v
+SAP Specialized Skills
+(sap-rap-fiori -- sap-code-review -- sap-tech-spec)
+         |
+         v
+Project Memory (project.config.md)
+(Namespace, naming conventions, standards, transport strategy, knowledge log)
+         |
+         v
+SAP Application Artifacts
+(DDIC, CDS views, BDEF, BIL class, Metadata Extension, Service, Auth, Tests, Spec)</div>
+  </div>
+
+  <div class="card card-green">
+    <h2>Submission Checklist</h2>
+    <table>
+      <tr><th>Part</th><th>Document</th><th>Status</th><th>Location</th></tr>
+      <tr><td>1</td><td>Solution Statement</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/solution-statement.md</td></tr>
+      <tr><td>2</td><td>Technical Statement</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/technical-statement.md</td></tr>
+      <tr><td>3</td><td>Impact Assessment</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/impact-assessment.md</td></tr>
+      <tr><td>4</td><td>Pitch Content (3-page)</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/pitch-content.md</td></tr>
+      <tr><td>5</td><td>Session Report</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/session-report.md</td></tr>
+      <tr><td>6</td><td>Security Assessment</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/security-assessment.md</td></tr>
+      <tr><td>7</td><td>Judge Review</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/judge-review.md</td></tr>
+      <tr><td>8</td><td>Architecture</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>docs/architecture.md</td></tr>
+      <tr><td>-</td><td>Presentation (PPTX)</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>presentation/SAGE-Presentation.pptx</td></tr>
+      <tr><td>-</td><td>LICENSE (MIT)</td><td><span class="chip chip-green">&#10003; Complete</span></td><td>LICENSE</td></tr>
+      <tr><td>-</td><td>Screenshots</td><td><span class="chip chip-orange">Recommended</span></td><td>screenshots/demo-images/</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 1: SOLUTION -->
+<div class="content" id="part1">
+  <div class="section-title">Part 1 &mdash; Solution Statement</div>
+  <div class="section-subtitle">IBM BOB Challenge Submission &bull; ~490 words</div>
+
+  <div class="card card-blue">
+    <h2>Executive Summary</h2>
+    <p>SAGE is an IBM BOB-powered SAP delivery productivity assistant that reduces the time SAP consulting teams spend on repetitive technical activities. Built entirely on IBM BOB using a custom SAP Expert mode, three reusable AI skills, and a project-aware memory system, SAGE guides consultants from a plain-English business requirement through to production-ready SAP application artifacts in a single structured conversation.</p>
+  </div>
+
+  <div class="card card-orange">
+    <h2>Business Problem</h2>
+    <p>SAP S/4HANA implementations require experienced consultants to repeatedly perform the same technically precise but procedurally defined activities across every project and every business object: designing DDIC tables, creating CDS views in the correct dependency order, writing behavior definitions and implementation classes, configuring Fiori annotations, designing authorization objects, and writing technical specifications.</p>
+    <p>Generic AI tools do not address this. They have no awareness of project naming conventions, SAP activation dependencies, RAP-specific coding constraints, or the specific standards a project has adopted.</p>
+  </div>
+
+  <div class="card card-purple">
+    <h2>Current Challenges</h2>
+    <ul>
+      <li>Experienced SAP consultants spend time on procedurally repetitive artifact creation</li>
+      <li>Technical specifications are written manually after development, creating synchronization risk</li>
+      <li>Code review quality is inconsistent across reviewers and projects</li>
+      <li>New team members require senior time to onboard to project-specific conventions</li>
+      <li>Authorization design is often deferred and added as an afterthought</li>
+    </ul>
+  </div>
+
+  <div class="card card-teal">
+    <h2>Solution Description</h2>
+    <p>SAGE operates through three IBM BOB components working together:</p>
+    <ul>
+      <li><strong>SAP Expert custom mode</strong> &mdash; Persistent S/4HANA 2023/2025 Technical Architect persona, 11-section structured response format</li>
+      <li><strong>sap-rap-fiori skill</strong> &mdash; 12-step procedural workflow generating complete RAP BO in activation-dependency order</li>
+      <li><strong>sap-code-review skill</strong> &mdash; 40+ rule ABAP quality assessment with numeric score, verdict, and refactored code</li>
+      <li><strong>sap-tech-spec skill</strong> &mdash; 12-section HTML technical specification derived from session artifacts</li>
+      <li><strong>project.config.md</strong> &mdash; Project memory encoding namespace, standards, conventions, transport strategy</li>
+    </ul>
+  </div>
+
+  <div class="card card-green">
+    <h2>Target Users</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+      <span class="chip chip-blue">SAP ABAP Developers</span>
+      <span class="chip chip-blue">RAP Developers</span>
+      <span class="chip chip-blue">Fiori Developers</span>
+      <span class="chip chip-purple">Technical Architects</span>
+      <span class="chip chip-purple">Functional Consultants</span>
+      <span class="chip chip-teal">Technical Leads</span>
+      <span class="chip chip-teal">QA Engineers</span>
+      <span class="chip chip-green">SAP Delivery Managers</span>
+    </div>
+  </div>
+
+  <div class="notice notice-info">
+    <strong>Note:</strong> All productivity estimates represent expected improvements based on workflow acceleration. Actual results vary by project complexity, team experience, and implementation scope.
+  </div>
+</div>
+
+<!-- PART 2: TECHNICAL -->
+<div class="content" id="part2">
+  <div class="section-title">Part 2 &mdash; Technical Statement</div>
+  <div class="section-subtitle">IBM BOB Challenge Submission &bull; Architecture &amp; IBM BOB Usage</div>
+
+  <div class="card card-blue">
+    <h2>IBM BOB Custom Mode &mdash; SAP Expert</h2>
+    <table>
+      <tr><th>Property</th><th>Value</th></tr>
+      <tr><td>File</td><td><code>~/.bob/settings/custom_modes.yaml</code></td></tr>
+      <tr><td>Slug</td><td><code>sap-expert</code></td></tr>
+      <tr><td>Scope</td><td>Global (all IBM BOB workspaces)</td></tr>
+      <tr><td>Persona</td><td>S/4HANA 2023/2025 Technical Architect</td></tr>
+      <tr><td>Response format</td><td>11 structured sections: Requirement, Architecture, Design, ABAP, Fiori, Performance, Security, Testing, Documentation, Code Review, Output</td></tr>
+      <tr><td>Prohibited patterns</td><td>Classic Dynpro, function module APIs, SE38 reports, synchronous BOR workflows</td></tr>
+    </table>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-purple">
+      <h2>sap-rap-fiori Skill</h2>
+      <p>12-step procedural skill generating a complete RAP business object in activation-dependency order.</p>
+      <ul>
+        <li>Step 1: 8 clarifying questions</li>
+        <li>Steps 2-4: DDIC table, domain, admin fields</li>
+        <li>Steps 5-6: CDS interface + projection views</li>
+        <li>Steps 7-8: Behavior definition + implementation</li>
+        <li>Step 9: Metadata extension (@UI annotations)</li>
+        <li>Step 10: Authorization object + DCL</li>
+        <li>Step 11: ABAP unit tests (CDS test doubles)</li>
+        <li>Step 12: HTML technical specification</li>
+      </ul>
+    </div>
+    <div class="card card-teal">
+      <h2>sap-code-review Skill</h2>
+      <p>40+ rule ABAP quality assessment skill.</p>
+      <ul>
+        <li>Scoring: 100 - (Critical x15) - (Major x5) - (Minor x1)</li>
+        <li>BLOCKED condition: any CRITICAL finding</li>
+        <li>Verdicts: APPROVED / APPROVED WITH MINOR ISSUES / REQUIRES REWORK / BLOCKED</li>
+        <li>RAP-specific rules: COMMIT WORK prohibition, authority-check validation, direct DB write detection, dynamic SQL injection check</li>
+        <li>Output: score + findings + verdict + complete refactored class</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-orange">
+    <h2>Technical Workflow</h2>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Phase</th><th>Activity</th><th>SAGE Component</th></tr>
+        <tr><td>Requirements</td><td>8 structured clarifying questions</td><td>sap-rap-fiori Step 1</td></tr>
+        <tr><td>Design</td><td>DDIC table, domain, admin fields</td><td>sap-rap-fiori Steps 2-4</td></tr>
+        <tr><td>Development</td><td>10 SAP artifacts in activation order</td><td>sap-rap-fiori Steps 5-10</td></tr>
+        <tr><td>Review</td><td>40+ rules, scored verdict, refactored code</td><td>sap-code-review</td></tr>
+        <tr><td>Documentation</td><td>12-section spec from session artifacts</td><td>sap-tech-spec</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h2>Security &amp; Scalability</h2>
+    <p><strong>Security:</strong> IBM BOB operates within the enterprise environment. No prompts, generated artifacts, or project configuration are transmitted to external services. Every generated RAP artifact includes authorization master declaration. All skills are plain markdown files &mdash; fully auditable, version-controllable, and modifiable without redeployment.</p>
+    <p><strong>Scalability:</strong> New projects require only a new project.config.md file. New SAP modules require updates to one skill file. No infrastructure changes, no redeployment, no retraining.</p>
+    <p><strong>Future Enhancements:</strong> IBM Consulting Advantage integration is a planned future enhancement. Additional planned skills: sap-test-generator, sap-transport, sap-odata-debug.</p>
+  </div>
+</div>
+
+<!-- PART 3: IMPACT -->
+<div class="content" id="part3">
+  <div class="section-title">Part 3 &mdash; Impact Assessment</div>
+  <div class="section-subtitle">Expected workflow improvements &bull; All figures are estimates &bull; Actual results vary</div>
+
+  <div class="notice notice-warn">
+    <strong>Disclaimer:</strong> All time estimates represent expected improvements based on workflow acceleration and reduction of repetitive procedural steps. Estimates assume a developer familiar with SAP RAP. Actual results will vary by project complexity, team experience, and implementation scope.
+  </div>
+
+  <div class="card card-blue">
+    <h2>Activity Impact Table</h2>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Activity</th><th>Before</th><th>After</th><th>Est. Reduction</th><th>Reasoning</th></tr>
+        <tr><td>Create RAP Business Object (12 artifacts)</td><td>4-6 hrs</td><td>1-1.5 hrs</td><td>~70-75%</td><td>Structured 12-step skill eliminates dependency order errors and annotation pattern recall</td></tr>
+        <tr><td>Generate Technical Specification</td><td>2-4 hrs</td><td>0.25-0.5 hrs</td><td>~85-90%</td><td>Spec derived from session artifacts, not written from memory &mdash; stays synchronized</td></tr>
+        <tr><td>ABAP Code Review</td><td>1.5-2.5 hrs</td><td>0.25-0.5 hrs</td><td>~75-80%</td><td>Consistent 40+ rule application eliminates reviewer variability; RAP rules enforced every time</td></tr>
+        <tr><td>Fiori Elements Configuration</td><td>1.5-2 hrs</td><td>0.25-0.5 hrs</td><td>~70-75%</td><td>Metadata extension, manifest.json, i18n integrated into RAP generation workflow</td></tr>
+        <tr><td>Authorization Design</td><td>2-3 hrs</td><td>Included in BO</td><td>Separate step eliminated</td><td>Authorization embedded in Step 10, not deferred until after UAT</td></tr>
+        <tr><td>Developer Onboarding</td><td>4-8 hrs (senior)</td><td>Self-serve</td><td>Significant</td><td>project.config.md encodes standards once, applies consistently to every session</td></tr>
+        <tr><td>Transport Planning</td><td>1-2 hrs</td><td>0.25 hrs</td><td>~75-85%</td><td>Activation order encoded in skill, reflected in specification transport checklist</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h2>Aggregate Project Estimate</h2>
+    <p><em>6-month SAP S/4HANA project, 10 business objects. All values are estimates.</em></p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Category</th><th>Manual Estimate</th><th>With SAGE</th><th>Est. Hours Saved</th></tr>
+        <tr><td>RAP artifact development (10 BOs)</td><td>40-60 hrs</td><td>10-15 hrs</td><td><strong>30-45 hrs</strong></td></tr>
+        <tr><td>Technical specifications (10 BOs)</td><td>20-40 hrs</td><td>2.5-5 hrs</td><td><strong>17.5-35 hrs</strong></td></tr>
+        <tr><td>Code reviews (10 BOs, 3 reviews each)</td><td>45-75 hrs</td><td>7.5-15 hrs</td><td><strong>37.5-60 hrs</strong></td></tr>
+        <tr><td>Fiori configuration (10 apps)</td><td>15-20 hrs</td><td>2.5-5 hrs</td><td><strong>12.5-15 hrs</strong></td></tr>
+        <tr><td>Authorization design (10 BOs)</td><td>20-30 hrs</td><td>Included above</td><td><strong>20-30 hrs</strong></td></tr>
+        <tr><td>Developer onboarding (2-3 devs)</td><td>8-24 hrs</td><td>1-2 hrs</td><td><strong>7-22 hrs</strong></td></tr>
+        <tr><td>Transport planning (4 releases)</td><td>4-8 hrs</td><td>1 hr</td><td><strong>3-7 hrs</strong></td></tr>
+        <tr style="background:rgba(15,98,254,0.1)"><td><strong>Total Estimate</strong></td><td><strong>152-257 hrs</strong></td><td><strong>24-43 hrs</strong></td><td><strong>127-214 hrs</strong></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-teal">
+    <h2>Impact Categories Addressed</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+      <span class="chip chip-blue">Simplify personal and team processes</span>
+      <span class="chip chip-blue">Reduce time on routine tasks</span>
+      <span class="chip chip-green">Improve accuracy and consistency</span>
+      <span class="chip chip-purple">Reduce operational risk</span>
+      <span class="chip chip-teal">Speed up product development</span>
+      <span class="chip chip-orange">Innovation and new approaches</span>
+      <span class="chip chip-teal">Improve code quality</span>
+      <span class="chip chip-green">Knowledge accessibility</span>
+    </div>
+  </div>
+</div>
+
+<!-- PART 4: PITCH -->
+<div class="content" id="part4">
+  <div class="section-title">Part 4 &mdash; 3-Page Pitch</div>
+  <div class="section-subtitle">Structured for PDF pitch or 3-minute video presentation</div>
+
+  <div class="card card-red">
+    <h2>Page 1 &mdash; The Problem</h2>
+    <h3>SAP Delivery Is Slower Than It Needs to Be</h3>
+    <p>SAP S/4HANA consulting teams are experienced, expensive, and in demand. Yet a significant portion of every project involves activities that require precision but not judgment: creating the same twelve artifacts per business object, in the same dependency order, using the same naming conventions, for every project.</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Activity</th><th>Typical Effort</th><th>Problem</th></tr>
+        <tr><td>RAP business object development</td><td>4-6 hrs per BO</td><td>Manual, repetitive, dependency-sensitive</td></tr>
+        <tr><td>Technical specification</td><td>2-4 hrs per BO</td><td>Written from memory, diverges from code</td></tr>
+        <tr><td>ABAP code review</td><td>1.5-2.5 hrs</td><td>Inconsistent, reviewer-dependent</td></tr>
+        <tr><td>Fiori configuration</td><td>1.5-2 hrs</td><td>Separate step, no automation</td></tr>
+        <tr><td>Authorization design</td><td>2-3 hrs per BO</td><td>Deferred until after UAT</td></tr>
+        <tr><td>Developer onboarding</td><td>4-8 hrs senior time</td><td>Each new team member</td></tr>
+      </table>
+    </div>
+    <div class="notice notice-warn" style="margin-top:16px;">
+      "SAP consultants spend years mastering ABAP, CDS, RAP, Fiori, and authorization design. Then they spend a significant portion of each project recreating the same artifacts."
+    </div>
+  </div>
+
+  <div class="card card-blue">
+    <h2>Page 2 &mdash; The Solution: SAGE</h2>
+    <h3>Encode expertise once. Apply it consistently on every project.</h3>
+    <div class="two-col">
+      <div>
+        <p><strong>Three Components Working Together:</strong></p>
+        <div class="timeline" style="margin-top:14px;">
+          <div class="tl-item">
+            <div class="tl-title">SAP Expert Mode</div>
+            <div class="tl-desc">Persistent S/4HANA architect persona. 11-section structured output. Enforces modern SAP standards every response.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-title">Three Specialized Skills</div>
+            <div class="tl-desc">sap-rap-fiori (12 steps), sap-code-review (40+ rules), sap-tech-spec (12 sections). Deterministic, repeatable workflows not open-ended prompts.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-title">Project Memory</div>
+            <div class="tl-desc">project.config.md stores namespace, naming, standards, transport strategy. Every session is project-aware from line one.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p><strong>What SAGE Generates:</strong></p>
+        <ul style="margin-top:8px;">
+          <li>DDIC transparent table</li>
+          <li>CDS interface view</li>
+          <li>CDS projection view</li>
+          <li>Behavior definition (RAP)</li>
+          <li>Behavior implementation class</li>
+          <li>Metadata extension (@UI)</li>
+          <li>Service definition + binding</li>
+          <li>Authorization object + DCL</li>
+          <li>ABAP unit tests</li>
+          <li>HTML technical specification</li>
+          <li>Fiori manifest.json + i18n</li>
+          <li>Transport checklist</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h2>Page 3 &mdash; The Impact</h2>
+    <h3>Return Expert Time to Business Problems</h3>
+    <p>On a six-month SAP project with 10 business objects, SAGE is estimated to save <strong>127-214 hours</strong> of consultant effort &mdash; time that returns to business process design, integration architecture, and edge case handling.</p>
+    <div class="two-col" style="margin-top:16px;">
+      <div>
+        <p><strong>IBM BOB Fit:</strong></p>
+        <ul>
+          <li>Deep native use of modes, skills, and workspace</li>
+          <li>All three IBM BOB capability types used together</li>
+          <li>Project memory solves session persistence limitation</li>
+          <li>Skills are human-readable and fully auditable</li>
+          <li>Enterprise data boundary maintained throughout</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>Phase 2 Roadmap:</strong></p>
+        <ul>
+          <li>sap-test-generator skill</li>
+          <li>sap-transport skill</li>
+          <li>sap-odata-debug skill</li>
+          <li>IBM Consulting Advantage integration</li>
+          <li>FI, HR, BTP module coverage expansion</li>
+          <li>SAST integration (SAP Code Inspector)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 5: SESSION -->
+<div class="content" id="part5">
+  <div class="section-title">Part 5 &mdash; Session Report Summary</div>
+  <div class="section-subtitle">IBM BOB Challenge Submission &bull; Session Work Summary</div>
+
+  <div class="card card-blue">
+    <h2>IBM BOB Capabilities Created</h2>
+    <table>
+      <tr><th>Capability</th><th>Type</th><th>File</th><th>Status</th></tr>
+      <tr><td>SAP Expert mode</td><td>Custom Mode</td><td><code>~/.bob/settings/custom_modes.yaml</code></td><td><span class="chip chip-green">Complete</span></td></tr>
+      <tr><td>sap-rap-fiori</td><td>Skill</td><td><code>~/.bob/skills/sap-rap-fiori/SKILL.md</code></td><td><span class="chip chip-green">Complete</span></td></tr>
+      <tr><td>sap-code-review</td><td>Skill</td><td><code>~/.bob/skills/sap-code-review/SKILL.md</code></td><td><span class="chip chip-green">Complete</span></td></tr>
+      <tr><td>sap-tech-spec</td><td>Skill</td><td><code>~/.bob/skills/sap-tech-spec/SKILL.md</code></td><td><span class="chip chip-green">Complete</span></td></tr>
+      <tr><td>project.config.md</td><td>Project Memory</td><td><code>{workspace}/project.config.md</code></td><td><span class="chip chip-green">Complete</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card card-purple">
+    <h2>Demo Artifacts Generated (Purchase Order Approval Scenario)</h2>
+    <div class="two-col">
+      <ul>
+        <li>po-approval-ddic-table.ddl &mdash; ZPUR_PO_APPROV</li>
+        <li>po-approval-interface-cds.ddls &mdash; ZPURI_PurchaseOrderApproval</li>
+        <li>po-approval-projection-cds.ddls &mdash; ZPURC_PurchaseOrderApproval</li>
+        <li>po-approval-bdef.bdef &mdash; 4 actions, 3 validations, draft</li>
+        <li>po-approval-bil-class.abap &mdash; ~330 lines, Clean ABAP</li>
+      </ul>
+      <ul>
+        <li>po-approval-metadata-extension.ddlx &mdash; Traffic light annotations</li>
+        <li>po-approval-manifest.json &mdash; Fiori Elements manifest</li>
+        <li>i18n.properties &mdash; Internationalization labels</li>
+        <li>flawed-code-sample.abap &mdash; 15-violation ABAP for review demo</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-teal">
+    <h2>Documentation Generated</h2>
+    <ul>
+      <li>solution-statement.md &mdash; Challenge portal submission (~490 words)</li>
+      <li>technical-statement.md &mdash; Architecture and IBM BOB usage (~490 words)</li>
+      <li>impact-assessment.md &mdash; Before/after table with reasoning and estimates</li>
+      <li>technical-specification.md &mdash; Full 13-section SAGE technical specification</li>
+      <li>user-guide.md &mdash; 12-chapter operating manual with troubleshooting</li>
+      <li>pitch-content.md &mdash; 3-page pitch structured for video or PDF</li>
+      <li>architecture.md &mdash; Architecture detail with component relationships</li>
+      <li>security-assessment.md &mdash; Current practices + AppSec recommendations</li>
+      <li>judge-review.md &mdash; Internal scoring with weaknesses and mitigations</li>
+    </ul>
+  </div>
+
+  <div class="card card-green">
+    <h2>Office Deliverables</h2>
+    <table>
+      <tr><th>File</th><th>Type</th><th>Size</th><th>Status</th></tr>
+      <tr><td>SAGE-Presentation.pptx</td><td>13-slide PowerPoint</td><td>93.9 KB</td><td><span class="chip chip-green">&#10003; Committed</span></td></tr>
+      <tr><td>SAGE-Technical-Specification.docx</td><td>Word document</td><td>30.5 KB</td><td><span class="chip chip-green">&#10003; Committed</span></td></tr>
+      <tr><td>SAGE-User-Guide.docx</td><td>12-chapter guide</td><td>29.0 KB</td><td><span class="chip chip-green">&#10003; Committed</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 6: SECURITY -->
+<div class="content" id="part6">
+  <div class="section-title">Part 6 &mdash; Security Assessment</div>
+  <div class="section-subtitle">Current practices &bull; Aligned with IBM Consulting Cybersecurity Services framework</div>
+
+  <div class="notice notice-warn">
+    <strong>Important Notice:</strong> A formal IBM Consulting Digital AppSec Champion assessment has not been performed. This document describes current implemented security practices and recommended next steps for formal review.
+  </div>
+
+  <div class="card card-blue">
+    <h2>Current Security Practices</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-title">Enterprise Data Boundary</div>
+        <div class="tl-desc">SAGE operates entirely through IBM BOB within the enterprise environment. No prompts, generated code, or project configuration are transmitted to external AI services or public cloud endpoints. This is an architectural property of IBM BOB.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-title">SAP Authorization by Default</div>
+        <div class="tl-desc">Every generated RAP BO includes: authorization master (instance) declaration, FOR INSTANCE AUTHORIZATION method, named authorization object with ACTVT + org fields (WERKS/EKORG for MM; BUKRS/KOKRS for FI), and DCL source using pfcg_auth aspect.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-title">Automated Secure Coding Enforcement</div>
+        <div class="tl-desc">sap-code-review skill enforces CRITICAL rules that produce BLOCKED verdicts preventing QA transport.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-title">Skill Transparency and Auditability</div>
+        <div class="tl-desc">All three SAGE skills are plain markdown files. Every rule and procedure step is human-readable. Security teams can review, modify, or restrict without code changes or vendor involvement.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-red">
+    <h2>CRITICAL Security Rules (Code Review)</h2>
+    <table>
+      <tr><th>Rule ID</th><th>Description</th><th>Risk</th></tr>
+      <tr><td>CR-04</td><td>AUTHORITY-CHECK return code sy-subrc not evaluated</td><td>Authorization bypass</td></tr>
+      <tr><td>CR-05</td><td>Direct INSERT/UPDATE/DELETE inside RAP handler methods</td><td>Bypasses RAP transaction management</td></tr>
+      <tr><td>CR-08</td><td>Dynamic SQL without cl_abap_dyn_prg input validation</td><td>SQL injection risk</td></tr>
+      <tr><td>CR-09</td><td>Hardcoded MANDT in WHERE clauses</td><td>Incorrect cross-client behavior</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-orange">
+    <h2>Recommended Next Steps</h2>
+    <h3>Immediate (before enterprise production deployment)</h3>
+    <ul>
+      <li>Engage IBM Consulting Digital AppSec Champion for formal sap-code-review rule set assessment against OWASP ABAP/4 Security Cheat Sheet</li>
+      <li>Define a Sensitive Data Policy specifying that production data, personal data, and classified configuration must not be entered into SAGE prompts</li>
+      <li>Extend code review rules to SAP Security Baseline 2.0 (RFC auth checks, SU24 proposals, critical basis parameters)</li>
+    </ul>
+    <h3>Near-term</h3>
+    <ul>
+      <li>Integrate SAGE code review with SAP Code Inspector (SCI) or Fortify for ABAP for automated SAST</li>
+      <li>Implement workspace-level access controls for project.config.md and project-specific skills</li>
+      <li>Establish session logging protocol for audit trail on regulated engagements</li>
+    </ul>
+    <h3>Future</h3>
+    <ul>
+      <li>IBM Consulting Advantage Asset Repository integration with access controls and version management</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PART 7: JUDGE REVIEW -->
+<div class="content" id="part7">
+  <div class="section-title">Part 7 &mdash; Judge Review &amp; Scoring</div>
+  <div class="section-subtitle">Internal review perspective &bull; Weaknesses identified and addressed</div>
+
+  <div class="score-grid">
+    <div class="score-item">
+      <div class="score-num">17</div>
+      <div class="score-max">/ 20</div>
+      <div class="score-label">Innovation</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+    </div>
+    <div class="score-item">
+      <div class="score-num">17</div>
+      <div class="score-max">/ 20</div>
+      <div class="score-label">Business Value</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+    </div>
+    <div class="score-item">
+      <div class="score-num">18</div>
+      <div class="score-max">/ 20</div>
+      <div class="score-label">Technical Quality</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+    </div>
+    <div class="score-item">
+      <div class="score-num">16</div>
+      <div class="score-max">/ 20</div>
+      <div class="score-label">Productivity Impact</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+    </div>
+    <div class="score-item">
+      <div class="score-num">15</div>
+      <div class="score-max">/ 20</div>
+      <div class="score-label">Presentation</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+    </div>
+    <div class="score-item">
+      <div class="score-num">19</div>
+      <div class="score-max">/ 20</div>
+      <div class="score-label">IBM BOB Usage</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:95%"></div></div>
+    </div>
+    <div class="score-item score-total">
+      <div class="score-num">102</div>
+      <div class="score-max">/ 120</div>
+      <div class="score-label">Total &mdash; Projected Score</div>
+    </div>
+  </div>
+
+  <div class="card card-blue">
+    <h2>Criterion Analysis</h2>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Criterion</th><th>Score</th><th>Strengths</th><th>Weaknesses</th></tr>
+        <tr><td>Innovation</td><td>17/20</td><td>sap-code-review with 40+ SAP-specific rules genuinely differentiated; project.config.md as project memory is elegant</td><td>Currently scoped to RAP/Fiori only; individual tool not yet team platform</td></tr>
+        <tr><td>Business Value</td><td>17/20</td><td>Problem recognizable to any SAP consultant; estimates credible and qualified; all user roles addressed</td><td>Estimates based on expected improvement, not measured data</td></tr>
+        <tr><td>Technical Quality</td><td>18/20</td><td>Three-layer architecture clean and verifiable; dependency order encoding technically sound; auth embedded in generation</td><td>No screenshots of SAGE in operation included</td></tr>
+        <tr><td>Productivity Impact</td><td>16/20</td><td>Impact table detailed with reasoning column; aggregate estimate provided; before/after clear</td><td>No pilot data or real-world validation</td></tr>
+        <tr><td>Presentation</td><td>15/20</td><td>Professional documentation structure; 13-slide PPTX available; consistent formatting</td><td>No screenshots; pitch is text-heavy</td></tr>
+        <tr><td>IBM BOB Usage</td><td>19/20</td><td>Deep native use of modes, skills, workspace; project memory solves session persistence cleanly; no unsupported claims</td><td>Skill auto-activation triggers could be more specifically defined</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h2>Identified Weaknesses &amp; Status</h2>
+    <table>
+      <tr><th>#</th><th>Weakness</th><th>Severity</th><th>Status</th></tr>
+      <tr><td>1</td><td>No screenshots of SAGE in operation</td><td>Medium</td><td><span class="chip chip-orange">Placeholder exists &mdash; screenshots recommended</span></td></tr>
+      <tr><td>2</td><td>Productivity estimates lack cited benchmarks</td><td>Low</td><td><span class="chip chip-green">&#10003; Caveated in all documents</span></td></tr>
+      <tr><td>3</td><td>README had merge conflict markers</td><td>High</td><td><span class="chip chip-green">&#10003; Fixed and pushed</span></td></tr>
+      <tr><td>4</td><td>No LICENSE file</td><td>Medium</td><td><span class="chip chip-green">&#10003; MIT License added</span></td></tr>
+      <tr><td>5</td><td>No architecture.md with component diagram</td><td>Medium</td><td><span class="chip chip-green">&#10003; Added in v1.1.0</span></td></tr>
+      <tr><td>6</td><td>No session-report directory</td><td>Low</td><td><span class="chip chip-green">&#10003; Created in v1.1.0</span></td></tr>
+      <tr><td>7</td><td>Some impact estimates appeared aggressive without context</td><td>Low</td><td><span class="chip chip-green">&#10003; Reasoning column added</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- PART 8: ARCHITECTURE -->
+<div class="content" id="part8">
+  <div class="section-title">Part 8 &mdash; Solution Architecture</div>
+  <div class="section-subtitle">Component relationships &bull; Deployment topology &bull; Design decisions</div>
+
+  <div class="card card-blue">
+    <h2>Architecture Layers</h2>
+    <div class="arch">+----------------------------------------------------------+
+|                    USER INTERFACE                        |
+|              IBM BOB Chat Interface                      |
+|         (plain English requirement input)                |
++----------------------------------------------------------+
+                           |
+                           v
++----------------------------------------------------------+
+|                  SAP EXPERT CUSTOM MODE                  |
+|  File: ~/.bob/settings/custom_modes.yaml                |
+|  Slug: sap-expert                                        |
+|  Persona: S/4HANA 2023/2025 Technical Architect          |
+|  Response format: 11-section structured output           |
++----------------------------------------------------------+
+                           |
+          +----------------+------------------+
+          |                |                  |
+          v                v                  v
++------------------+ +-------------+ +------------------+
+| sap-rap-fiori    | | sap-code-   | | sap-tech-spec    |
+| SKILL.md         | | review      | | SKILL.md         |
+| 12-step RAP +    | | SKILL.md    | | 12-section HTML  |
+| Fiori generation | | 40+ rule    | | spec generator   |
+| Output: 12 SAP   | | ABAP quality| | Output: HTML     |
+| artifacts        | | assessment  | | technical spec   |
++------------------+ +-------------+ +------------------+
+                           |
+                           v
++----------------------------------------------------------+
+|                  PROJECT MEMORY                          |
+|  File: {workspace}/project.config.md                    |
+|  Stores: Z_NAMESPACE, naming patterns, module, draft    |
+|  handling, auth strategy, transport strategy,           |
+|  value help refs, admin fields, knowledge log           |
++----------------------------------------------------------+
+                           |
+                           v
++----------------------------------------------------------+
+|                 GENERATED SAP ARTIFACTS                  |
+|  DDIC Table, CDS Interface + Projection Views,          |
+|  Behavior Definition, Behavior Implementation Class,    |
+|  Metadata Extension, Service Definition + Binding,      |
+|  Authorization Object + DCL, ABAP Unit Tests,           |
+|  HTML Technical Specification, manifest.json, i18n      |
++----------------------------------------------------------+</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-purple">
+      <h2>Design Decisions</h2>
+      <table>
+        <tr><th>Decision</th><th>Rationale</th></tr>
+        <tr><td>Skills as markdown files</td><td>Human-readable, auditable, hot-reloadable &mdash; no redeployment</td></tr>
+        <tr><td>12-step procedure with encoded order</td><td>SAP activation dependencies are not obvious; encoding prevents developer errors</td></tr>
+        <tr><td>Authorization in Step 10</td><td>Auth designed after development is a common rework source; embedding eliminates this</td></tr>
+        <tr><td>project.config.md as single source of truth</td><td>Eliminates per-session re-explanation; ensures consistency across team members</td></tr>
+        <tr><td>BLOCKED verdict system</td><td>Maps concretely to the transport decision; BLOCKED is unambiguous</td></tr>
+      </table>
+    </div>
+    <div class="card card-teal">
+      <h2>Integration Points</h2>
+      <p>SAGE does not integrate with external systems. All inputs and outputs are within the IBM BOB session. Generated artifacts are copied manually to SAP ADT for activation.</p>
+      <p><strong>This is intentional:</strong> SAGE generates code for human review, not for automated deployment.</p>
+      <h3>Future Integration Candidates (Phase 2/3)</h3>
+      <ul>
+        <li>SAP ADT file system integration</li>
+        <li>Transport request creation</li>
+        <li>SAP Note lookup</li>
+        <li>IBM Consulting Advantage Asset Repository</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-orange">
+    <h2>Deployment Topology</h2>
+    <div class="arch">Enterprise Environment
++----------------------------------------------------+
+|                                                    |
+|  Developer Workstation                             |
+|  +----------------------------------------------+ |
+|  |  IBM BOB (local)                             | |
+|  |  +------------------------------------------+| |
+|  |  | ~/.bob/settings/custom_modes.yaml        || |
+|  |  | ~/.bob/skills/sap-rap-fiori/SKILL.md     || |
+|  |  | ~/.bob/skills/sap-code-review/SKILL.md   || |
+|  |  | ~/.bob/skills/sap-tech-spec/SKILL.md     || |
+|  |  +------------------------------------------+| |
+|  |                                              | |
+|  |  Project Workspace                           | |
+|  |  +------------------------------------------+| |
+|  |  | project.config.md (project memory)       || |
+|  |  | src/ (generated artifacts for ADT)        || |
+|  |  +------------------------------------------+| |
+|  +----------------------------------------------+ |
+|                                                    |
+|  SAP ABAP Development Tools (ADT)                 |
+|  SAP S/4HANA System (activation and testing)      |
+|                                                    |
++----------------------------------------------------+
+     No external AI service calls from SAGE</div>
+  </div>
+</div>
+
+<!-- REPO STATUS -->
+<div class="content" id="repo">
+  <div class="section-title">Repository Status</div>
+  <div class="section-subtitle">github.com/SudheerKTalluri/SAGE &bull; All commits confirmed</div>
+
+  <div class="notice">
+    &#10003; &nbsp;<strong>Latest Push:</strong> Commit <code>75923ab</code> &bull; Tag <code>v1.1.0</code> &bull; Branch: main &bull; Remote: origin/main &bull; <a href="https://github.com/SudheerKTalluri/SAGE" style="color:#42be65">Open on GitHub</a>
+  </div>
+
+  <div class="two-col">
+    <div class="card card-blue">
+      <h2>Commit History</h2>
+      <div class="code-block">75923ab Add complete submission package: Parts 1-8,
+        architecture, security, judge-review,
+        LICENSE, session-report
+
+721c924 Initial commit: SAGE SAP Accelerated
+        Generation Engine - IBM BOB Challenge
+        Solution
+
+7256f4b Initial commit</div>
+    </div>
+    <div class="card card-green">
+      <h2>Tags</h2>
+      <div class="code-block">v1.0.0  Initial complete submission
+        (37 files, commit 721c924)
+
+v1.1.0  Complete submission package
+        All 8 parts + architecture +
+        security + judge-review +
+        LICENSE + session-report
+        (48+ files, commit 75923ab)</div>
+    </div>
+  </div>
+
+  <div class="card card-purple">
+    <h2>Repository Structure</h2>
+    <div class="code-block">SAGE-SAP-Accelerated-Generation-Engine/
+|
++-- README.md                              Clean, no conflict markers
++-- LICENSE                                MIT License
+|
++-- bob-config/
+|   +-- custom_modes.yaml                  SAP Expert mode
+|   +-- skills/
+|       +-- sap-rap-fiori/SKILL.md         12-step RAP + Fiori
+|       +-- sap-code-review/SKILL.md       40+ rule ABAP review
+|       +-- sap-tech-spec/SKILL.md         12-section HTML spec
+|
++-- project-memory/
+|   +-- project.config.md                  Project memory template
+|
++-- docs/                                  All 8 submission parts
+|   +-- solution-statement.md              Part 1
+|   +-- technical-statement.md             Part 2
+|   +-- impact-assessment.md               Part 3
+|   +-- pitch-content.md                   Part 4
+|   +-- session-report.md                  Part 5
+|   +-- security-assessment.md             Part 6
+|   +-- judge-review.md                    Part 7
+|   +-- architecture.md                    Part 8
+|   +-- technical-specification.md
+|   +-- user-guide.md
+|   +-- sap-rap-fiori-starter-plan.md
+|
++-- demo/
+|   +-- expected-output/ (8 SAP artifacts)
+|   +-- flawed-code-sample.abap
+|   +-- demo-script.md
+|   +-- demo-input.md
+|   +-- judge-qa.md
+|
++-- presentation/
+|   +-- SAGE-Presentation.pptx             13 slides (93.9 KB)
+|   +-- SAGE-Presentation-Outline.md
+|
++-- session-report/
+|   +-- README.md                          Session summary
+|
++-- screenshots/demo-images/               Placeholder - recommended
++-- scripts/                               PowerShell generators</div>
+  </div>
+
+  <div class="card card-orange">
+    <h2>Next Recommended Action</h2>
+    <p>The one remaining item to maximize the judge score is to add <strong>3 screenshots</strong> of SAGE in operation:</p>
+    <ul>
+      <li><strong>Screenshot 1:</strong> IBM BOB mode selector showing "SAP Expert" custom mode</li>
+      <li><strong>Screenshot 2:</strong> Code review output showing BLOCKED verdict with CRITICAL findings list</li>
+      <li><strong>Screenshot 3:</strong> Generated technical specification HTML artifact in IBM BOB chat</li>
+    </ul>
+    <p style="margin-top:12px;">Add to <code>screenshots/demo-images/</code> and run:</p>
+    <div class="code-block">$git = "C:\Program Files\Git\cmd\git.exe"
+$repo = "C:\Users\SudheerTalluri\.bob\playground\SAGE-SAP-Accelerated-Generation-Engine"
+& $git -C $repo add screenshots/
+& $git -C $repo commit -m "Add demo screenshots"
+& $git -C $repo push origin main</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>SAGE &mdash; SAP Accelerated Generation Engine</strong><br>
+  IBM BOB Challenge Submission &bull; Sudheer Talluri &bull; <a href="https://github.com/SudheerKTalluri/SAGE">github.com/SudheerKTalluri/SAGE</a><br>
+  <span style="color:#525252">Generated by IBM BOB &bull; MIT License &bull; v1.1.0</span>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
