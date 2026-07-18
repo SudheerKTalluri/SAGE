@@ -1,0 +1,50 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'PO Approval - Interface View'
+@ObjectModel.usageType:{
+  serviceQuality: #X,
+  sizeCategory: #S,
+  dataClass: #TRANSACTIONAL }
+define root view entity ZPURI_PurchaseOrderApproval
+  as select from zpur_po_approv as PurchaseOrderApproval
+
+  association [0..1] to I_BusinessPartner     as _Vendor
+    on $projection.VendorId = _Vendor.BusinessPartner
+  association [0..1] to I_CompanyCode         as _CompanyCode
+    on $projection.CompanyCode = _CompanyCode.CompanyCode
+  association [0..1] to I_PurchasingOrganization as _PurchasingOrg
+    on $projection.PurchasingOrg = _PurchasingOrg.PurchasingOrganization
+
+{
+  key PurchaseOrderApproval.po_approval_uuid  as PoApprovalUuid,
+      PurchaseOrderApproval.po_number         as PoNumber,
+      PurchaseOrderApproval.vendor_id         as VendorId,
+      PurchaseOrderApproval.company_code      as CompanyCode,
+      PurchaseOrderApproval.purchasing_org    as PurchasingOrg,
+      PurchaseOrderApproval.total_amount      as TotalAmount,
+      PurchaseOrderApproval.currency          as Currency,
+      PurchaseOrderApproval.approval_status   as ApprovalStatus,
+      PurchaseOrderApproval.approval_level    as ApprovalLevel,
+      PurchaseOrderApproval.approver1_id      as Approver1Id,
+      PurchaseOrderApproval.approver2_id      as Approver2Id,
+      PurchaseOrderApproval.approver1_decision as Approver1Decision,
+      PurchaseOrderApproval.approver2_decision as Approver2Decision,
+      PurchaseOrderApproval.comments          as Comments,
+      PurchaseOrderApproval.po_description    as PoDescription,
+
+      @Semantics.user.createdBy: true
+      PurchaseOrderApproval.created_by        as CreatedBy,
+      @Semantics.systemDateTime.createdAt: true
+      PurchaseOrderApproval.created_at        as CreatedAt,
+      @Semantics.user.lastChangedBy: true
+      PurchaseOrderApproval.last_changed_by   as LastChangedBy,
+      @Semantics.systemDateTime.lastChangedAt: true
+      PurchaseOrderApproval.last_changed_at   as LastChangedAt,
+      @Semantics.systemDateTime.localInstanceLastChangedAt: true
+      PurchaseOrderApproval.local_last_changed_at as LocalLastChangedAt,
+
+      /* Associations */
+      _Vendor,
+      _CompanyCode,
+      _PurchasingOrg
+}

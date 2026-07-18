@@ -1,0 +1,40 @@
+@EndUserText.label: 'PO Approval - Projection View'
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+define root view entity ZPURC_PurchaseOrderApproval
+  provider contract transactional_query
+  as projection on ZPURI_PurchaseOrderApproval
+
+{
+  key PoApprovalUuid,
+      PoNumber,
+
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'I_BusinessPartner', element: 'BusinessPartner' } }]
+      VendorId,
+
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'I_CompanyCode', element: 'CompanyCode' } }]
+      CompanyCode,
+
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'I_PurchasingOrganization', element: 'PurchasingOrganization' } }]
+      PurchasingOrg,
+
+      TotalAmount,
+      Currency,
+      ApprovalStatus,
+      ApprovalLevel,
+      Approver1Id,
+      Approver2Id,
+      Approver1Decision,
+      Approver2Decision,
+      Comments,
+      PoDescription,
+      CreatedBy,
+      CreatedAt,
+      LastChangedBy,
+      LastChangedAt,
+      LocalLastChangedAt,
+
+      /* Associations */
+      _Vendor,
+      _CompanyCode,
+      _PurchasingOrg
+}

@@ -1,0 +1,131 @@
+@EndUserText.label: 'PO Approval - Metadata Extension'
+@Metadata.layer: #CUSTOMER
+annotate view ZPURC_PurchaseOrderApproval with
+{
+  @UI.headerInfo: {
+    typeName: 'PO Approval',
+    typeNamePlural: 'PO Approvals',
+    title: { type: #STANDARD, value: 'PoNumber' },
+    description: { type: #STANDARD, value: 'PoDescription' }
+  }
+
+  @UI.presentationVariant: [{
+    sortOrder: [{ by: 'CreatedAt', direction: #DESC }],
+    visualizations: [{ type: #AS_LINEITEM }]
+  }]
+
+  @UI.selectionField: [{ position: 10 }]
+  @UI.lineItem: [{ position: 10, label: 'PO Number', importance: #HIGH }]
+  @UI.identification: [{ position: 10 }]
+  PoNumber;
+
+  @UI.selectionField: [{ position: 20 }]
+  @UI.lineItem: [{ position: 20, label: 'Description', importance: #MEDIUM }]
+  @UI.identification: [{ position: 20 }]
+  PoDescription;
+
+  @UI.selectionField: [{ position: 30 }]
+  @UI.lineItem: [{ position: 30, label: 'Vendor', importance: #HIGH }]
+  @UI.identification: [{ position: 30 }]
+  VendorId;
+
+  @UI.lineItem: [{ position: 40, label: 'Company Code', importance: #MEDIUM }]
+  @UI.identification: [{ position: 40 }]
+  CompanyCode;
+
+  @UI.lineItem: [{ position: 50, label: 'Total Amount', importance: #HIGH }]
+  @UI.identification: [{ position: 50 }]
+  TotalAmount;
+
+  @UI.lineItem: [{ position: 55, label: 'Currency', importance: #MEDIUM }]
+  Currency;
+
+  @UI.selectionField: [{ position: 60 }]
+  @UI.lineItem: [{
+    position: 60,
+    label: 'Status',
+    importance: #HIGH,
+    criticality: 'ApprovalStatusCriticality'
+  }]
+  @UI.identification: [{ position: 60 }]
+  ApprovalStatus;
+
+  @UI.lineItem: [{ position: 70, label: 'Approval Level', importance: #LOW }]
+  ApprovalLevel;
+
+  @UI.hidden: true
+  PoApprovalUuid;
+
+  @UI.hidden: true
+  CreatedBy;
+
+  @UI.hidden: true
+  CreatedAt;
+
+  @UI.hidden: true
+  LastChangedBy;
+
+  @UI.hidden: true
+  LastChangedAt;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+
+  @UI.facet: [
+    {
+      id: 'GeneralInfo',
+      type: #COLLECTION,
+      label: 'General Information',
+      position: 10
+    },
+    {
+      id: 'PODetails',
+      parentId: 'GeneralInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'PO Details',
+      targetQualifier: 'PoDetails',
+      position: 10
+    },
+    {
+      id: 'ApprovalInfo',
+      parentId: 'GeneralInfo',
+      type: #FIELDGROUP_REFERENCE,
+      label: 'Approval Details',
+      targetQualifier: 'ApprovalDetails',
+      position: 20
+    }
+  ]
+
+  @UI.fieldGroup: [{ qualifier: 'PoDetails', position: 10, label: 'PO Number' }]
+  PoNumber;
+
+  @UI.fieldGroup: [{ qualifier: 'PoDetails', position: 20, label: 'Description' }]
+  PoDescription;
+
+  @UI.fieldGroup: [{ qualifier: 'PoDetails', position: 30, label: 'Vendor' }]
+  VendorId;
+
+  @UI.fieldGroup: [{ qualifier: 'PoDetails', position: 40, label: 'Company Code' }]
+  CompanyCode;
+
+  @UI.fieldGroup: [{ qualifier: 'PoDetails', position: 50, label: 'Total Amount' }]
+  TotalAmount;
+
+  @UI.fieldGroup: [{ qualifier: 'PoDetails', position: 60, label: 'Currency' }]
+  Currency;
+
+  @UI.fieldGroup: [{ qualifier: 'ApprovalDetails', position: 10, label: 'Status' }]
+  ApprovalStatus;
+
+  @UI.fieldGroup: [{ qualifier: 'ApprovalDetails', position: 20, label: 'Approval Level' }]
+  ApprovalLevel;
+
+  @UI.fieldGroup: [{ qualifier: 'ApprovalDetails', position: 30, label: 'Approver 1' }]
+  Approver1Id;
+
+  @UI.fieldGroup: [{ qualifier: 'ApprovalDetails', position: 40, label: 'Approver 2' }]
+  Approver2Id;
+
+  @UI.fieldGroup: [{ qualifier: 'ApprovalDetails', position: 50, label: 'Comments' }]
+  Comments;
+}

@@ -1,0 +1,119 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "com.sage.mm.poapproval",
+    "type": "application",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zpursd_poapproval/srvd/sap/zpursd_poapproval/0001/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/metadata.xml",
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://approve"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": false
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ushell": {},
+        "sap.fe.templates": {},
+        "sap.fe.core": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      },
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "com.sage.mm.poapproval.i18n.i18n"
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": "",
+          "name": "PurchaseOrderApprovalList",
+          "target": "PurchaseOrderApprovalList"
+        },
+        {
+          "pattern": "PurchaseOrderApproval({key})",
+          "name": "PurchaseOrderApprovalObjectPage",
+          "target": "PurchaseOrderApprovalObjectPage"
+        }
+      ],
+      "targets": {
+        "PurchaseOrderApprovalList": {
+          "type": "Component",
+          "id": "PurchaseOrderApprovalList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "entitySet": "PurchaseOrderApproval",
+              "initialLoad": "Enabled",
+              "variantManagement": "None",
+              "navigationSettings": {
+                "PurchaseOrderApproval": {
+                  "detail": {
+                    "route": "PurchaseOrderApprovalObjectPage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PurchaseOrderApprovalObjectPage": {
+          "type": "Component",
+          "id": "PurchaseOrderApprovalObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "entitySet": "PurchaseOrderApproval",
+              "navigationSettings": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": ["F9999"],
+    "archeType": "transactional"
+  }
+}

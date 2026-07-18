@@ -1,0 +1,66 @@
+﻿# ============================================================
+# SAGE — SAP Accelerated Generation Engine
+# .gitignore
+# ============================================================
+
+# ---- IBM BOB User Directory (DO NOT COMMIT) ----
+.bob/
+**/.bob/
+
+# ---- Office temporary lock files ----
+~$*.docx
+~$*.xlsx
+~$*.pptx
+~$*.doc
+
+# ---- Windows ----
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---- macOS ----
+.DS_Store
+._*
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.suo
+*.swp
+*~
+
+# ---- Logs / Environment / Credentials ----
+*.log
+.env
+.env.*
+*.credentials
+*.secret
+secrets/
+
+# ---- Node / Python build artifacts ----
+node_modules/
+__pycache__/
+dist/
+build/
+*.tmp
+*.bak
+
+# ---- SAP ADT project files ----
+.project
+.classpath
+.settings/
+
+# ---- Screenshots (add your own, not tracked by default) ----
+screenshots/demo-images/*.png
+screenshots/demo-images/*.jpg
+screenshots/demo-images/*.gif
+screenshots/demo-images/*.mp4
+
+# ---- PowerShell utility/test scripts (not needed by consumers) ----
+scripts/test-ppt-color.ps1
+scripts/validate-scripts.ps1
+scripts/check-deliverables.ps1
+
+# ---- Workspace planning docs (not relevant to repo consumers) ----
+sap-dev-workspace-plan.md
+sap-consulting-productivity-solution.md

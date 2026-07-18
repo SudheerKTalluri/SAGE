@@ -1,0 +1,84 @@
+managed implementation in class ZCL_PURBP_PurchaseOrderApproval unique;
+with draft;
+
+define behavior for ZPURI_PurchaseOrderApproval alias PurchaseOrderApproval
+persistent table zpur_po_approv
+draft table zpurd_po_approv
+lock master
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  // Administrative fields set by RAP framework
+  field ( readonly ) PoApprovalUuid, CreatedBy, CreatedAt, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+  field ( readonly : update ) PoNumber;
+
+  // Status fields managed by actions only
+  field ( readonly ) ApprovalStatus, ApprovalLevel, Approver1Decision, Approver2Decision;
+
+  // Standard CRUD operations
+  create;
+  update;
+  delete ( features : instance );
+
+  // Custom actions
+  action ( features : instance ) ApprovePO
+    result [1] $self;
+
+  action ( features : instance ) RejectPO
+    result [1] $self;
+
+  action ( features : instance ) SendBack
+    result [1] $self;
+
+  action ( features : instance ) SubmitForApproval
+    result [1] $self;
+
+  // Draft actions (managed by framework)
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+
+  // Validations (on save — before persistence)
+  validation ValidatePoNumber          on save { field PoNumber; create; }
+  validation ValidateTotalAmount       on save { field TotalAmount, Currency; create; update; }
+  validation ValidateApproverAssigned  on save { field Approver1Id, Approver2Id; create; update; }
+
+  // Determinations (on modify — derive values from input)
+  determination SetApprovalLevel       on modify { field TotalAmount; }
+  determination SetInitialStatus       on modify { create; }
+
+  // Side effects
+  side effects {
+    action ApprovePO           affects fields ApprovalStatus, Approver1Decision, Approver2Decision;
+    action RejectPO            affects fields ApprovalStatus, Approver1Decision, Approver2Decision;
+    action SendBack            affects fields ApprovalStatus;
+    action SubmitForApproval   affects fields ApprovalStatus;
+    determination SetApprovalLevel affects fields ApprovalLevel, Approver2Id;
+  }
+
+  // Field mapping: CDS alias -> DDIC column name
+  mapping for zpur_po_approv corresponding
+  {
+    PoApprovalUuid   = po_approval_uuid;
+    PoNumber         = po_number;
+    VendorId         = vendor_id;
+    CompanyCode      = company_code;
+    PurchasingOrg    = purchasing_org;
+    TotalAmount      = total_amount;
+    Currency         = currency;
+    ApprovalStatus   = approval_status;
+    ApprovalLevel    = approval_level;
+    Approver1Id      = approver1_id;
+    Approver2Id      = approver2_id;
+    Approver1Decision = approver1_decision;
+    Approver2Decision = approver2_decision;
+    Comments         = comments;
+    PoDescription    = po_description;
+    CreatedBy        = created_by;
+    CreatedAt        = created_at;
+    LastChangedBy    = last_changed_by;
+    LastChangedAt    = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}
