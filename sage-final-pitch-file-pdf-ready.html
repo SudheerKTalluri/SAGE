@@ -127,19 +127,48 @@
 
   <div class="quote"><p>"SAGE does not replace SAP consultants. It returns their time to the work that only they can do."</p></div>
 
+  <!-- ── SAGE vs ECLIPSE COMPARISON ── -->
+  <h2>SAGE vs. Eclipse RAP Generator — Why SAGE Delivers More</h2>
+  <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:5px;padding:9px 13px;margin:4px 0 8px;font-size:12px;">
+    <strong style="color:#92400e;">Key Differentiator:</strong>&nbsp; The Eclipse RAP Generator processes <em>one database table at a time</em> through a wizard UI. SAGE accepts a single natural-language prompt describing an entire business scenario and generates complete RAP artifacts for <em>multiple database tables in parallel</em> — each with full business logic, authorization design, unit tests, and a synchronized technical specification — in one session.
+  </div>
+  <div class="two-col" style="margin:0 0 6px">
+    <div>
+      <table style="font-size:11.5px;width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden">
+        <tr><th style="background:#64748b;color:#fff;padding:6px 9px;text-align:left">Eclipse RAP Generator</th></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb">Processes <strong>one DDIC table per wizard run</strong></td></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb">Requires a pre-existing table — no natural-language design</td></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb">Generates scaffold only — <strong>empty BIL class, no business logic</strong></td></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb">No authorization design, unit tests, or documentation</td></tr>
+        <tr><td style="padding:5px 9px">No project-convention enforcement across the team</td></tr>
+      </table>
+    </div>
+    <div>
+      <table style="font-size:11.5px;width:100%;border-collapse:collapse;border:1px solid #bfdbfe;border-radius:4px;overflow:hidden">
+        <tr><th style="background:#0f3460;color:#fff;padding:6px 9px;text-align:left">SAGE on IBM BOB</th></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb;background:#f8faff"><strong>Multiple tables in one prompt</strong> — describes the full scenario, SAGE designs the data model</td></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb;background:#f8faff">Natural-language requirement → 8 clarifying questions → complete data model</td></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb;background:#f8faff">Full BIL class — <strong>validations, determinations, actions, auth method</strong> implemented</td></tr>
+        <tr><td style="padding:5px 9px;border-bottom:1px solid #e5e7eb;background:#f8faff">Authorization, unit tests, and 12-section technical spec generated per BO</td></tr>
+        <tr><td style="padding:5px 9px;background:#f8faff">project.config.md enforces namespace and standards across the entire team</td></tr>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:11.5px;color:#4b5563;margin-bottom:6px">The Eclipse RAP Generator is a well-established tool that excels at single-table scaffold creation. SAGE operates at the delivery workflow level — accepting a business scenario, deriving the multi-table data model, generating complete implementations for every entity in parallel, and producing the surrounding governance artifacts (review, documentation, authorization) in the same session. The result is a step-change in scalability: a five-entity business object that would require five sequential wizard runs and days of manual implementation becomes a single prompt-driven generation session.</p>
+
   <h2>Business Problem</h2>
   <div class="two-col">
     <div>
       <h3>RAP Development Complexity</h3>
-      <p>A single RAP business object requires twelve artifacts in a specific activation-dependency order. An experienced developer estimates 4–6 hours per business object. <span class="badge b-est">Estimated</span> On a ten-business-object project, artifact creation consumes an estimated 40–60 hours — before documentation, review, or authorization design are considered.</p>
-      <h3>Knowledge Transfer and Governance</h3>
-      <p>New team members require 4–8 hours of senior time to absorb project conventions. <span class="badge b-est">Estimated</span> Generic AI tools reset every session and have no awareness of a project's namespace, naming conventions, or SAP's activation dependency requirements. Code review quality varies by reviewer. Authorization design is routinely deferred until after UAT, creating rework cycles.</p>
+      <p>A single RAP business object requires twelve artifacts in a specific activation-dependency order. An experienced developer estimates 4–6 hours per object. <span class="badge b-est">Estimated</span> On a ten-object project, artifact creation consumes an estimated 40–60 hours before documentation or review begins.</p>
+      <h3>Knowledge Transfer &amp; Governance</h3>
+      <p>New team members require 4–8 hours of senior time to absorb project conventions. <span class="badge b-est">Estimated</span> Generic AI tools reset every session and have no awareness of namespace, naming conventions, or SAP activation dependencies. Authorization design is routinely deferred until after UAT, creating rework cycles.</p>
     </div>
     <div>
       <h3>Documentation Effort</h3>
-      <p>Technical specifications written from memory after development diverge from implementation. The manual effort to produce a complete specification is estimated at 3–4 hours per business object. <span class="badge b-est">Estimated</span> Across ten business objects, this represents 30–40 hours of consultant time producing a deliverable that is already out of date at the moment of completion.</p>
+      <p>Technical specifications written from memory after development diverge from implementation. Estimated 3–4 hours per object — 30–40 hours across a ten-object project — producing a deliverable that is already out of date at the moment of completion. <span class="badge b-est">Estimated</span></p>
       <h3>Consistency at Scale</h3>
-      <p>On a delivery team of 10–20 developers, ensuring that every developer applies the same namespace, the same naming conventions, and the same coding standards requires continuous senior oversight. The absence of a governed framework means quality depends on which senior consultant is in the room on any given day.</p>
+      <p>On a 10–20 developer team, ensuring uniform namespace, naming conventions, and coding standards requires continuous senior oversight. Without a governed framework, delivery quality depends on which senior consultant is present on any given day.</p>
     </div>
   </div>
 
